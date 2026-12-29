@@ -256,3 +256,23 @@ def test_unusable_property_shapes_are_skipped_not_fatal():
         ]},
     }])
     assert [p["name"] for p in out["object_properties"]] == ["ok"]
+
+
+def test_several_mention_bearing_instances_in_one_chunk():
+    """The second instance with mentions in a chunk must still see the chunk
+    dict, not the chunk IRI recorded for the first one."""
+    from ontorag.instances_to_ttl import instance_proposals_to_graph
+
+    ns = "http://example.org/"
+    chunks = {"d#0": {"document_id": "d", "provenance": {"source_path": "d.txt"}}}
+    proposals = [{
+        "chunk_id": "d#0",
+        "instances": [
+            {"class": "Person", "label": "Alice",
+             "mentions": [{"quote": "Alice met Bob"}]},
+            {"class": "Person", "label": "Bob",
+             "mentions": [{"quote": "Alice met Bob"}]},
+        ],
+    }]
+    g = instance_proposals_to_graph(chunks, proposals, namespace=ns)
+    assert g.serialize(format="turtle")
